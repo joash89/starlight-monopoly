@@ -1,0 +1,69 @@
+
+.metro #sky{position:fixed;inset:0;pointer-events:none}
+.metro #sky[data-sky=rainbow]{background:radial-gradient(ellipse at 40% 105%,transparent 66%,#b079fd44 67%,#4dbaf044 68%,#6bec9444 69%,#ffdb6444 70%,#ff695544 71%,transparent 73%)}
+@media(prefers-reduced-motion:no-preference){.metro #sky[data-sky=storm]{animation:flash 8s infinite}@keyframes flash{0%,75%,88%,100%{background:transparent}78%{background:#dceeff33}}}
+.meteo,.mission-tab,.city-mini,.stamps,.path-choice,#incident,.bag-open{position:absolute;color:white;background:linear-gradient(#334975ed,#22244be8);border:2rem solid #faf4ffda;border-radius:20rem;box-shadow:0 4rem 9rem #14143470;text-shadow:0 1rem 2rem #17133766}
+.meteo,.mission-tab{left:123rem;top:15rem;width:133rem;height:37rem;display:flex;align-items:center;justify-content:center;gap:6rem;font-size:15rem}
+.meteo b{font-size:23rem;color:#ffdf7b}
+.mission-tab{top:59rem;background:linear-gradient(#876aea,#5036b1)}
+.stamps{left:19rem;top:110rem;font-size:14rem;padding:7rem 12rem;max-width:240rem}
+.stamps:empty{display:none}
+.city-mini{right:20rem;top:82rem;width:188rem;flex-direction:column;overflow:hidden;font-size:14rem;padding:2rem}
+.cityplan{width:100%;display:block}
+.city-mini div{display:flex;align-items:center;gap:5rem;justify-content:center;padding:5rem 0 7rem;border-top:1rem solid #fff3;width:100%}
+.city-mini span{color:#ffdf85}
+.bag-open{left:740rem;bottom:14rem;width:83rem;padding:5rem;flex-direction:column;font-size:15rem;border:3rem solid white;background:linear-gradient(#5eb6ff,#3259af)}
+.bag-open svg{width:62rem}
+.bag-open b,.all-cards span{position:absolute;right:-4rem;top:-5rem;color:white;background:#ea5045;border:2rem solid white;border-radius:40rem;min-width:25rem;padding:1rem 4rem}
+.path-choice{left:50%;transform:translateX(-50%);bottom:167rem;text-align:center;padding:10rem 12rem 13rem}
+.path-choice strong{color:#ffedab}
+.path-choice div{display:flex;gap:8rem;margin-top:7rem}
+.path-choice button,.signposts button{background:var(--tint);border:2rem solid white;color:white;box-shadow:0 3rem 0 #15163666,inset 0 -3rem #0002}
+.path-choice button{width:149rem;min-height:53rem;flex-direction:column;border-radius:12rem}
+.signposts button{position:absolute;left:0;top:0;width:49rem;height:49rem;border-radius:50%;transition:none}
+.signposts svg{width:92%}
+#incident{left:50%;top:28%;transform:translateX(-50%);text-align:center;min-width:295rem;max-width:90vw;padding:19rem;background:linear-gradient(145deg,#8a57ec,#3a258a);border:4rem solid #ffe28b;animation:appear .24s ease-out}
+#incident strong{color:#ffe580}
+#incident b{display:block;font-size:21rem;margin-top:7rem}
+@keyframes appear{from{opacity:0;transform:translateX(-50%) scale(.66) rotate(-10deg)}}
+dialog.big-menu,dialog.atlas-dialog{width:554rem;max-width:94vw}
+.atlas-box{width:min(100%,54vh);margin:auto;background:linear-gradient(#21315a,#324574);border-radius:18rem}
+.cityplan [data-do]{cursor:pointer}
+.cityplan [data-do]:hover{filter:brightness(1.3)}
+.map-info{width:100%;background:#e2ebff;padding:11rem 4rem;border-radius:13rem;color:#3658a1;margin:12rem auto}
+.plan-key{display:flex;justify-content:space-around;font-size:14rem}
+.plan-key i{display:inline-block;width:22rem;border-radius:20rem;background:var(--pc);color:white;font-style:normal;margin-right:3rem}
+.atlas-dialog p{margin:7rem 0 0}
+.goal{text-align:center;background:#ece9ff;border-radius:16rem;padding:14rem}
+.goal .portrait-art{width:77rem;margin:auto}
+.goal h3{text-align:center;font-size:20rem}
+.goal strong{color:#6643c7}
+.all-cards,.service-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12rem 9rem;font-size:15rem}
+.service-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.all-cards button,.service-list button{position:relative;background:linear-gradient(#edfaff,#d7edff);padding:8rem 3rem;border-radius:12rem;box-shadow:0 3rem #95b6de;flex-direction:column;min-height:58rem;color:#324873}
+.service-list button:hover,.all-cards button:hover{background:#ffedb5}
+.all-cards svg{width:65rem;max-width:100%}
+.all-cards .depleted{filter:grayscale(.9);opacity:.6}
+.service-list svg,.service-list .portrait-art{width:42rem}
+.service-list small{color:#606082;line-height:1.35;margin-top:3rem}
+.service-head{display:flex;justify-content:space-between;font-size:14rem;padding:0 0 14rem}
+.exit-menu{position:sticky;bottom:0;margin-top:16rem}
+.portrait .city-mini{top:88rem;right:9rem;width:118rem;font-size:11rem;border-radius:14rem}
+.portrait .city-mini .ico{display:none}
+.portrait .meteo,.portrait .mission-tab{left:9rem;top:88rem;width:108rem;height:30rem;font-size:12rem}
+.portrait .mission-tab{top:123rem}
+.portrait .stamps{left:9rem;top:159rem;font-size:12rem;max-width:175rem}
+.portrait.metro .bag{transform:scale(.45)}
+.portrait .bag-open{left:202rem;width:47rem;bottom:74rem;font-size:11rem;padding:3rem 0;border-radius:11rem;border-width:2rem}
+.portrait .bag-open svg{width:37rem}
+.portrait .bag-open b{min-width:19rem;right:-5rem;top:-9rem}
+.portrait .path-choice{bottom:206rem;font-size:13rem}
+.portrait .path-choice button{width:104rem}
+.portrait .signposts button{width:36rem;height:36rem}
+.portrait .all-cards{font-size:12rem}
+.portrait .all-cards svg{width:50rem}
+.portrait .big-menu .selection button{padding:8rem 2rem;font-size:14rem}
+.portrait .map-info{font-size:13rem}
+.portrait .service-list{font-size:14rem}
+.portrait #rolling:has(.cube:nth-child(3)){scale:.72}
+

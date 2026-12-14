@@ -1,0 +1,117 @@
+dialog{margin:auto;padding:0;background:none;border:0;color:var(--ink);overflow:visible;max-width:min(94vw,470px);width:450rem;max-height:91vh}
+dialog[open]{animation:pop .17s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+dialog::backdrop{background:#14103b7a;backdrop-filter:blur(4px)}
+.sheet{position:relative;overflow:auto;max-height:90vh;padding:25rem 27rem 27rem;text-align:center;border-radius:29rem;background:linear-gradient(#fffdf5,#fff8f1);border:5rem solid white;box-shadow:0 6rem #cdb6b5,0 22rem 48rem #150c4b69,inset 0 0 0 2rem #f4e6d8}
+.sheet .circle{position:absolute;right:15rem;top:16rem;width:32rem;height:32rem;border:0;color:#6f617e;background:#ece7ee;box-shadow:none}
+.sheet .circle .ico{width:16rem}
+h2,h3,p{margin:0}
+h2{font-size:25rem;font-weight:1000;margin-bottom:18rem}
+h3{font-size:15rem;color:#766281;margin:14rem 0 9rem;text-align:left}
+p{color:#756782;font-size:14rem;line-height:1.65;margin:14rem 0;font-weight:600}
+.primary,.actions button,.selection button,.choices button,.setting{font-size:17rem;padding:11rem 14rem;border-radius:14rem;color:#5a557d;background:#eeedf6;box-shadow:0 3rem #cbc6dc;min-height:44rem}
+.primary,.actions .primary{width:100%;background:linear-gradient(#ffdb48,#ffb321);color:#733710;box-shadow:inset 0 2rem #fff080,0 4rem #df7f26;letter-spacing:1rem;font-size:18rem;font-weight:900}
+.selection,.actions,.seats{display:flex;gap:10rem;margin:6rem 0 16rem}
+.selection button{flex:1;padding:8rem 3rem;font-size:16rem}
+.selection .selected{background:linear-gradient(#5ab6ff,#3077f9);color:white;box-shadow:0 3rem #2650a7}
+.seats{justify-content:space-around;padding:4rem 0}
+.seats .portrait-art,.ranking .portrait-art{width:58rem;border-width:2rem;margin-bottom:6rem;box-shadow:0 3rem #cab3b0}
+.seats small{display:block;margin-top:2rem;font:800 12rem system-ui;color:#75698a}
+.sheet>.portrait-art{margin:0 auto 20rem;width:100rem}
+.allplayers .player{display:flex;width:100%;gap:16rem;padding:8rem 13rem;border-radius:20rem;border:2rem solid #dfdaea;background:#fcfbff;margin:8rem 0}
+.allplayers .portrait-art{width:61rem;border-width:3rem}
+.allplayers .player.active{border-color:var(--pc);background:#fff1c9}
+.allplayers .player.out{filter:grayscale(1)}
+.allplayers .playertext{flex:1}
+.balance,.owned{display:flex;gap:6rem;align-items:center}
+.balance{margin-top:6rem}
+.owned{margin-left:auto}
+.actions{margin:16rem 0 5rem}
+.actions button{flex:1}
+.actions .primary{flex:1.45}
+.setting{display:flex;align-items:center;justify-content:flex-start;gap:6rem;width:100%;box-shadow:none;background:#f2eff3;margin-top:10rem}
+.setting b{font-size:14rem;color:#327bdd;margin-left:auto}
+.district{display:flex;justify-content:center;gap:6rem;align-items:center;background:color-mix(in srgb,var(--dc) 19%,#fff);padding:10rem;border-radius:12rem}
+.district .ico{color:var(--dc)}
+.stats,.records,.ranking{margin:12rem auto}
+.datum,.ranking>div,.records>div{display:flex;align-items:center;justify-content:space-between;gap:11rem;font-weight:700;padding:12rem 4rem;border-bottom:1px solid #e9dfe5}
+.datum>span{color:#776989}
+.datum b,.ranking b{display:inline-flex;align-items:center;gap:5rem}
+.datum .coin{width:21rem}
+.explain{display:flex;align-items:center;gap:14rem;text-align:left;padding:12rem;background:#e2efff;border-radius:18rem;margin:13rem 0 19rem}
+.explain .itemart{width:74rem;flex-shrink:0;filter:drop-shadow(0 3rem 1rem #23437247)}
+.explain p{margin:0;color:#455787;font-size:15rem}
+.choices{display:grid;gap:11rem;grid-template-columns:repeat(3,1fr)}
+.choices button{flex-direction:column;gap:4rem;font-size:15rem;padding:10rem 4rem}
+.choices button:hover{background:#dcf3ff}
+.choices b{background:#fff;box-shadow:0 2rem 4rem #2a25782e;padding:2rem;border-radius:10rem;width:32rem;height:32rem;font-size:20rem;color:#2f6fda}
+.choices small{font-size:12rem;color:#797189}
+.inventory{display:flex;justify-content:space-around;padding-bottom:17rem}
+.inventory .itemart{width:39rem;vertical-align:middle}
+.properties{display:flex;flex-wrap:wrap;gap:6rem;justify-content:center}
+.tag{border-left:5rem solid var(--dc);font-size:14rem;padding:6rem;background:#eee8e3;border-radius:4rem}
+.instructions{text-align:left}
+.instructions h3{font-size:17rem;color:#345da4}
+.instructions p{margin:7rem 0 14rem;font-size:15rem}
+.records{max-height:51vh;overflow:auto;font-size:14rem}
+.records span{flex:1;text-align:left}
+.records small{color:#88779a}
+.ranking b{margin-left:auto}
+.ranking strong{font-size:20rem;color:#766387}
+.ranking>div:first-child{background:#fff2bf;border-radius:17rem}
+.ranking .portrait-art{width:42rem}
+
+@media(max-width:800px) and (orientation:landscape){
+  .sheet{font-size:max(12px,16rem)}
+  dialog{width:min(76vw,410px)}
+  .sheet h2{font-size:18px}.sheet p,.sheet h3,.selection button,.sheet .primary,.actions button,.sheet .setting,.sheet .choices button{font-size:12px}
+  .tools{transform:scale(1.22);transform-origin:top right}
+}
+.portrait .tools{right:9rem;top:10rem;height:auto;display:grid;grid-template-columns:1.46fr 1fr 1fr 1fr 1fr;width:304rem;padding:4rem;border-width:2rem;border-radius:15rem}
+.portrait .tools button{font-size:12rem;gap:1rem;padding:2rem 0;height:28rem;justify-content:center}
+.portrait .tools button:nth-child(5),.portrait .tools button:last-child{border:0;box-shadow:none}
+.portrait .tools button:nth-child(6){grid-column:1/3}
+.portrait .tools .user:first-child,.portrait .tools .down{display:none}
+.portrait .tools .ico{width:14rem}
+.portrait .tools .sound{width:auto}
+.portrait .round{top:10rem;left:9rem;min-width:61rem;border-width:2rem;border-radius:12rem}
+.portrait .round b{font-size:13rem;letter-spacing:0;padding:3rem}
+.portrait .round span{font-size:24rem;padding:3rem}
+.portrait .round em{font-size:12rem}
+.portrait .footer{height:63rem}
+.portrait .roster{left:13rem;bottom:12rem}
+.portrait .roster .portrait-art{width:65rem;border-width:3rem}
+.portrait .roster .nameline{height:40rem;font-size:16rem;gap:4rem}
+.portrait .nameline small{font-size:11rem;padding:2rem 4rem}
+.portrait .assets{right:14rem;gap:12rem;bottom:7rem}
+.portrait .assets b{font-size:16rem;min-width:60rem}
+.portrait .assets .ico{width:20rem;height:20rem}
+.portrait .bag{left:10rem;bottom:73rem;gap:11rem;transform:scale(.55);transform-origin:bottom left}
+.portrait .roll{bottom:82rem;right:26rem;width:104rem;height:104rem;border-width:4rem}
+.portrait .roll:after{inset:-17rem}
+.portrait .roll span{font-size:32rem}
+.portrait .rolldie{width:50rem;height:50rem}
+.portrait .roll.cpu span,.portrait .roll[aria-label="查看排名"] span{font-size:16rem}
+.portrait .viewtools{bottom:164rem;left:12rem}
+.portrait .circle{width:35rem;height:35rem}
+.portrait #notice{top:15%;font-size:14rem;width:max-content}
+.portrait dialog{width:363rem}
+.portrait .sheet{padding:22rem 17rem}
+.portrait .sheet .selection button{font-size:15rem}
+.portrait #marker{font-size:11rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* Keep both edges of the high-angle board clear at the foot of the screen. */
+body.island:not(.portrait) .bag{left:36%;bottom:4rem;transform:scale(.75);transform-origin:bottom left}
+body.island:not(.portrait) .roll{right:22rem;bottom:82rem;width:125rem;height:125rem}
+body.island:not(.portrait) .roll:after{inset:-22rem}
+body.island:not(.portrait) .roll span{font-size:36rem}
+body.island:not(.portrait) .roll.cpu span{font-size:21rem}
+body.island:not(.portrait) .rolldie{width:58rem;height:58rem}
+.tools .sound .ico{width:21rem;height:21rem}
+
+.tool.build,.build{--card:#ed762e;--paper:#fffbc2;--rim:#ffb441}
+.portrait .tool>span:last-child{font-size:18rem}
+.portrait .itembox b{width:29rem;height:29rem;font-size:18rem;line-height:23rem}
+.portrait .tools .sound .ico{width:16rem;height:16rem}

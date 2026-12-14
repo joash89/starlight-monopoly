@@ -1,0 +1,51 @@
+import {chromium} from 'playwright-core';
+import {createGame} from '../src/metro-rules.js';
+import {createGame as legacy} from '../src/rules.js';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('.test-output',{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1366,height:768}});
+const errors=[];
+page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
+const hit=(a,q='')=>page.locator('[data-do="'+a+'"]'+q).first().click();
+const pick=async n=>{await hit('item','[data-type=pick]');await hit('use','[data-n="'+n+'"]');};
+const shot=async n=>{await page.screenshot({path:'.test-output/metro-'+n+'.png'});console.log(n)};
+const game=()=>page.evaluate(()=>JSON.parse(localStorage['moonlight-estates-v1.auto']).g);
+const seed=async g=>{
+  await page.evaluate(g=>localStorage['moonlight-estates-v1.auto']=JSON.stringify({g,log:[]}),g);
+  await page.reload();await page.waitForSelector('.roll');
+};
+const next=()=>page.waitForFunction(()=>{const g=JSON.parse(localStorage['moonlight-estates-v1.auto']).g;return g.turn===1&&g.phase==='roll'});
+try{
+  await page.addInitScript(g=>{const k='moonlight-estates-v1.auto';if(!localStorage[k])localStorage[k]=JSON.stringify({g,log:[]})},{...legacy(),map:'city'});
+  await page.goto(new URL('../index.html',import.meta.url).href);
+  assert.equal((await game()).map,'metro');
+  await hit('load');await hit('previous');assert.equal((await game()).map,'city');
+  await hit('setup');await hit('config','[data-map=metro]');await hit('config','[data-n="4"]');await shot('setup');await hit('new');
+  await hit('bag');await shot('bag');await hit('close');
+  await pick(6);await page.waitForSelector('.path-choice button');await shot('fork');
+  await page.reload();await page.locator('.path-choice [data-id="6"]').click();await hit('yes');await next();
+  assert.equal((await game()).lands[6].owner,0);
+  await pick(3);await page.waitForSelector('[data-do=service]');await shot('shop');await hit('service','[data-n="1"]');
+  const fresh=()=>createGame({humans:4});
+  const g=fresh();g.traps[2]={owner:2,type:'bubble'};await seed(g);
+  await pick(2);await next();
+  const p=(await game()).players[0];assert.equal(p.hospital,2);assert.equal(p.coins,7500);
+  console.log('hospital',p.pos);
+  const police=fresh();police.players[0].heat=2;await seed(police);
+  await hit('item','[data-type=bubble]');await hit('use','[data-n="2"]');
+  await page.waitForSelector('[data-do=service]');assert.equal((await game()).pending,'fine');
+  await hit('service','[data-n="1"]');await next();assert.equal((await game()).players[0].coins,7200);
+  const solo=createGame();solo.rounds=1;
+  await page.evaluate(()=>localStorage['moonlight-estates-v1.prefs']=JSON.stringify({speed:4,sound:true}));
+  await seed(solo);await pick(1);await hit('yes');
+  await page.waitForSelector('.ranking',{timeout:90000});assert.equal((await game()).phase,'over');
+  console.log('police and CPU endgame passed');
+  const chance=fresh();chance.deck=[0];await seed(chance);await pick(5);await page.waitForSelector('#incident:not([hidden])');await shot('chance');
+  await page.setViewportSize({width:390,height:844});await seed(fresh());await shot('mobile');
+  await hit('atlas');await hit('atlasTile','[data-id="8"]');await shot('atlas');await hit('details');await hit('close');
+  await hit('mission');await hit('close');await hit('map');await shot('wide');
+  assert.deepEqual(errors,[]);console.log('Metro browser tests passed');
+}finally{await browser.close()}
+
