@@ -1,59 +1,106 @@
-# 星光大富翁
+# Starlight Monopoly
 
-在线游玩：部署完成后可通过 GitHub Pages 访问。
+A self-contained, browser-based 3D property board game. Explore a branching city, buy and develop properties, use items, and compete against friends or CPU players.
 
-双击 `index.html`，用支持 WebGL 2 的浏览器即可离线游玩。游戏、角色模型、音效和界面都已打包在这个文件里。
+**Play online:** [https://joash89.github.io/starlight-monopoly/](https://joash89.github.io/starlight-monopoly/)
 
-## 开局
+## Features
 
-- 默认进入「星光都会」，单人对战三名 CPU。点击右下角 **GO** 或按空格键掷骰。
-- 点上方「单人游戏」可改成 2 到 4 人同屏轮流操作，剩余位置由 CPU 补齐。也可以切换到原来的「星光之城」和「晴空海岛」。
-- 城市镜头跟随当前棋子。拖动画面调整角度，滚轮或双指缩放，点「全图」或按 M 切换视角。点地块和玩家头像查看详情。CPU 回合可点右下角切换速度。
-- 自动进度和一个独立的手动存档都保存在当前浏览器。「新游戏」会替换自动进度。移动 HTML 文件、换浏览器或清除网站数据后，原存档可能无法读取。
+- Three 3D maps: Starlight Metropolis (112 spaces), Starlight City, and Sunny Island (28 spaces each).
+- Local games for up to four seats. Empty seats are filled by CPU players.
+- Three modes on the new city map: timed, classic, and target.
+- A branching road network, 64 properties, public facilities, shops, transit, and a bank.
+- Six property levels, from an empty lot to a skyscraper, with district bonuses and landmarks.
+- Sixteen usable items, including bubble traps, roadblocks, travel cards, and property upgrades.
+- Forty random event cards, secret missions, and changing weather and time of day.
+- Animated, sound-enabled money transfers. Sound can be toggled in game settings.
+- Automatic and manual saves stored in the current browser.
+- A single-file production build that can be hosted as a static website.
 
-第一次打开新版时，若浏览器里有旧地图的自动存档，游戏会先备份，点「读档 → 继续旧版」可以恢复。原来的手动存档也能继续使用。
+## Play
 
-## 星光都会
+Open the link above, or open `index.html` in a current browser with WebGL 2 enabled. The game can run offline from the bundled HTML file.
 
-- 112 格路网有 64 块地产、16 座公共设施、15 个机会格。开局选择遥控骰子走 6 步，就能体验第一个岔路口。点彩色箭头或下方路线按钮选择方向，点右上角小地图查看设施和地块。
-- 四人各带 8,000 金币出发，经过起点领 1,000。限时模式可选 30、50、80 或 100 轮，最后按总资产排名。经典模式坚持到最后一人，目标模式争取率先达到 50,000 总资产。
-- 地产有小屋、别墅、公寓、商场和摩天大楼五级。同区两处租金提高 50%，集齐四处解锁地标并收取双倍租金。银行提供存款、贷款、抵押和赎回。
-- 每次掷骰前可以选择一张道具卡。快捷栏旁的「道具包」能查看全部 16 种卡。任意门可以直接到访公共设施，使用后无需掷骰。每位玩家还有一项秘密任务。
-- 停在对手的泡泡陷阱上会扣除 500 金币并送医休养两回合，可持出院卡提前离院。恶作剧使通缉值上升，达到 3 就会被带往警局，可以付 800、使用赦免卡或接受两回合拘留。
-- 机会格从 40 张事件卡中抽取，整副抽完再洗牌。白天道具屋八折，黄昏交通七五折，夜晚星光节奖金提高。雨天、雷雨和彩虹也会影响出行和收入。
+1. Choose a map, the number of human players, and a game mode or turn limit.
+2. Press **GO** or **Space** to roll. In Starlight Metropolis, choose a direction at intersections using the arrows or route buttons.
+3. Buy unowned properties, upgrade your own properties, and collect rent from visitors.
+4. Use one item before rolling, or open the backpack to review available items.
+5. Use the mini-map to locate facilities and properties. Click a tile or player portrait for details.
 
-## 星光之城与晴空海岛
+Drag to rotate the camera. Use the mouse wheel or a two-finger gesture to zoom. The **Map** control or **M** key toggles the overview. During CPU turns, use the roll control to change CPU speed.
 
-两张老地图均为 28 格，可选 10、20 或 30 轮。
+### Starlight Metropolis
 
-每人从 5,000 金币起步。停在空地可以购买，回到自己的地块可以升级。拥有同区至少两处房产时，该区租金增加 50%。经过起点或乘飞艇回起点可得 500 金币。落在星光节格可得 600 金币。
+The new map has 112 connected spaces, including 64 properties, 16 public facilities, and 15 chance spaces. Each player starts with 8,000 coins and receives 1,000 when passing the start. The route branches, so the same roll can lead to different destinations.
 
-每笔收支都有动画和音效。绿色加号表示收入，红色减号表示支出。交租时，金币会从付款人飞向收款人。右上角的扬声器可以单独关闭声音，保留动画。
+Properties can be developed through six levels: empty lot, cottage, villa, apartment, mall, and skyscraper. Owning two properties in a district increases rent. Completing a district unlocks a landmark and doubles its rent. The bank supports deposits, loans, mortgages, and redemptions. Shops sell items, while airports, bus stops, and metro stations provide travel.
 
-每回合掷骰前可选一张卡，确认后自动行动。礼盒格补充随机道具。
+Bubble traps send a player to hospital if they stop on one. Treatment costs 500 coins and recovery lasts two turns. A hospital card can end recovery early. Pranks increase wanted level. At level three, the player is taken to the police station and can pay an 800-coin fine, use a pardon card, or accept two turns in detention.
 
-| 卡片 | 效果 |
-| --- | --- |
-| 遥控骰子 | 查看接下来六格，选择点数和落点 |
-| 双骰卡 | 同掷两颗骰子，按总点数移动 |
-| 免租卡 | 抵消下一笔租金，可跨回合保留 |
-| 建设卡 | 任选一处未满级的自有房产，免费升级一次 |
+Chance spaces draw from a deck of 40 events. The deck is reshuffled after it runs out. Daytime, sunset, night, and weather affect selected events, transport fares, shop prices, and rewards. Secret missions provide an additional objective for each player.
 
-支付费用时若现金不足，系统先按投入成本卖出最便宜的房产。资产耗尽仍不足以支付时出局。最后一轮结束时，按现金加房产投入排名。只剩一人时提前获胜。
+Game modes:
 
-## 项目开发
+- **Timed:** The player with the highest total assets wins when the selected turn limit ends. Choose 30, 50, 80, or 100 turns.
+- **Classic:** The last player remaining wins.
+- **Target:** The first player to reach 50,000 total assets wins.
 
-在项目根目录执行 `npm ci` 安装依赖。
+### Starlight City and Sunny Island
 
-| 命令 | 用途 |
-| --- | --- |
-| `npm start` | 在本机 4173 端口提供开发页面，刷新时重新打包 |
-| `npm run build` | 生成独立的 `index.html` |
-| `npm test` | 运行规则与 CPU 模拟测试 |
-| `npm run test:browser` | 使用本机 Chrome 验证游戏流程，截图保存在 `.test-output` |
+These legacy maps each have 28 spaces and support 10, 20, or 30 turns. They use a four-item set and the timed win condition. Rent, property purchases, upgrades, CPU play, and animated money effects are supported.
 
-`src/rules.js` 定义棋盘、道具、结算及 CPU 策略。`src/main.js` 协调回合和存档。`src/world.js` 控制镜头与动画。角色模型集中在 `src/characters.js`，新地图的路网、规则和场景分别在 `src/network.js`、`src/metro-rules.js` 和 `src/metropolis.js`。两张旧地图的场景入口分别是 `src/city.js` 和 `src/town.js`、`src/coast.js`、`src/board.js`。Three.js 的 MIT 许可随 HTML 一并提供。
+## Saves and privacy
 
-## GitHub Pages 发布
+Game saves are kept in the browser's local storage on the device used to play. They are not uploaded to the repository or synchronized between devices. Clearing site data or switching browsers can remove access to a save. The first launch of the updated game backs up a previous automatic save so it can be opened from the Load menu.
 
-仓库设置中的 Pages 来源选择 GitHub Actions。推送到 `main` 分支后，`.github/workflows/pages.yml` 会构建并发布独立的 `index.html`。游戏运行无需服务器或外部素材。
+GitHub Pages serves the game publicly. Anyone with the site link can play it. Repository visibility and website visibility are separate settings, subject to the GitHub plan.
+
+## Run locally
+
+Requirements: Node.js 20 or later and npm.
+
+```sh
+npm ci
+npm start
+```
+
+Open [http://localhost:4173](http://localhost:4173). The development server rebuilds the page when source files change.
+
+To generate the standalone production page:
+
+```sh
+npm run build
+```
+
+This writes `index.html` at the project root. It bundles the game code, styles, models, and Three.js dependency into one HTML file.
+
+## Tests
+
+Run the rules tests and CPU simulations with:
+
+```sh
+npm test
+```
+
+Browser tests require Google Chrome and use Playwright Core:
+
+```sh
+npm run test:browser
+```
+
+Screenshots from browser tests are saved under `.test-output/`.
+
+## Deploy with GitHub Pages
+
+The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml`. It installs dependencies, builds the standalone page, and deploys it when changes are pushed to `main`. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. Once the workflow succeeds, GitHub shows the published URL in the Pages settings.
+
+## Project layout
+
+- `src/main.js` coordinates game state, turns, saves, sound, and the interface.
+- `src/metro-rules.js` and `src/rules.js` contain the rules for the new and legacy maps.
+- `src/network.js`, `src/metropolis.js`, and `src/metro-*.js` define the city map and its 3D scene.
+- `src/world.js` manages maps, camera movement, and animation.
+- `src/page.html`, `src/*.css`, and `src/icons.js` define the page and interface styling.
+- `tests/` contains rule and browser tests.
+
+The project includes Three.js, distributed under the MIT License. Its license text is appended to the generated HTML file.
