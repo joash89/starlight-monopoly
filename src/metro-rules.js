@@ -178,7 +178,7 @@ function charge(g,result,amount,reason,creditor=null) {
     p.out = true;
     p.loan = 0;
     for (const i of Object.keys(g.traps)) if (g.traps[i].owner === p.id) delete g.traps[i];
-    result.messages.push('资产不足，退出比赛');
+    result.messages.push('破产：无法结清费用，已退出比赛');
   }
   return paid;
 }

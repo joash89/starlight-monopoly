@@ -155,7 +155,7 @@ function pay(g, amount, reason, result, creditor = null) {
   if (paid < amount) {
     player.out = true;
     player.shield = false;
-    messages.push('资产不足，退出比赛');
+    messages.push('破产：无法结清费用，已退出比赛');
   } else {
     messages.push(`${reason}，支付 ${paid} 金币`);
   }
