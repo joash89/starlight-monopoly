@@ -35,7 +35,7 @@ const DISTRICTS = [...new Set(PROPERTIES.map(t => t.district))].map(name =>
   PROPERTIES.filter(t => t.district === name).map(t => t.id));
 const districtOf = METRO.map(t => DISTRICTS.find(ids => ids.includes(t.id)));
 const current = g => g.players[g.turn];
-const owned = (g,id) => PROPERTIES.filter(t => g.lands[t.id].owner === id);
+const owned = (g,id) => METRO.filter(t => g.lands[t.id].owner === id);
 const emptyLand = () => ({ owner: null, level: 0, mortgage: 0, doubled: false });
 const action = () => ({ messages: [], payments: [] });
 const choice = (n,label,hint='') => ({ n,label,hint });
@@ -572,7 +572,7 @@ export function itemTargets(g,type) {
       .map(([i,n]) => choice(i,METRO[i].name+' #'+i,'距离 '+n+' 格'));
     case 'build':
     case 'down':
-    case 'rent': return PROPERTIES.filter(t => {
+    case 'rent': return METRO.filter(t => {
       const l = g.lands[t.id];
       if (l.owner === null || l.mortgage) return false;
       if (type === 'down') return l.owner !== p.id && l.level>1;
@@ -664,7 +664,7 @@ export function advance(g) {
       return result;
     }
     g.round++;
-    g.daytime = ['night','day','sunset'][(g.round-1)%3];
+    g.daytime = ['night','day','sunset'][(g.round-1+(g.theme?1:0))%3];
     g.weather = draw(['clear','clear','clear','rain','rain','storm','rainbow']);
   }
   g.turn = next.id;

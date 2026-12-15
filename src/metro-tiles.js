@@ -58,22 +58,22 @@ function tileArt(type){
     label(c,name,128,193,47);
   });
 }
-function roadPaint() {
+function roadPaint(beach,sky) {
   const rng=random(713);
   const map=canvasTexture(256,256,c=>{
     c.beginPath();c.roundRect(0,0,256,256,35);c.clip();
-    c.fillStyle='#747c94';c.fillRect(0,0,256,256);
-    c.save();c.translate(128,128);c.rotate(pi/4);
+    c.fillStyle=sky?'#6675c4':beach?'#a45f36':'#747c94';c.fillRect(0,0,256,256);
+    c.save();c.translate(128,128);c.rotate(beach?0:pi/4);
     for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++){
       c.beginPath();c.roundRect(j*103+(i%2)*51.5,i*44,102,43,4);
-      c.fillStyle=['#8c96af','#8e98b1','#939bb3'][Math.floor(rng()*3)];c.fill();
+      c.fillStyle=sky?['#9baff9','#98cdf5','#b2befb'][Math.floor(rng()*3)]:beach?['#ffca80','#efab60','#f7b86a'][Math.floor(rng()*3)]:['#8c96af','#8e98b1','#939bb3'][Math.floor(rng()*3)];c.fill();
     }
     c.restore();c.beginPath();c.roundRect(2,2,252,252,35);c.strokeStyle='#b5bbd7';c.lineWidth=4;c.stroke();
     for(const x of [37,139]){
       c.beginPath();c.roundRect(x,107,79,41,8);c.fillStyle='#f5fdff';c.fill();
     }
   });
-  return new T.MeshLambertMaterial({map,alphaTest:.45,emissive:'#373f5d'});
+  return new T.MeshLambertMaterial({map,alphaTest:.45,emissive:beach?'#442210':'#373f5d'});
 }
 function saleArt(price){
   return art('sell-'+price,256,192,c=>{
@@ -138,15 +138,16 @@ function makeTrap(type,owner){
   return model.clone();
 }
 
-export function metroTrack(scene,wash,light){
+export function metroTrack(scene,wash,light,theme){
+  const beach=theme==='lagoon',sky=theme==='sky';
   const clickable=[], bases=group(), plots=[], facilities=[], specials=[], traps=new Map();
-  const road=roadPaint(), stone=new T.MeshStandardMaterial({map:paving('#b99487','#be998e','#986e68',9)});
+  const road=roadPaint(beach,sky), stone=new T.MeshStandardMaterial({map:sky?paving('#c6c3f7','#e2e4ff','#a09cd9',5):beach?paving('#eac487','#ffdc98','#dba269',5):paving('#b99487','#be998e','#986e68',9)});
   const boundaries=group();
   for(const tile of METRO){
     const {type,id,dx,dz}=tile,{x,z}=metroCenter(id), property=type==='property';
-    const paint=property?'#34446c':styles[type][0];
+    const paint=property?(sky?'#755fc6':beach?'#915334':'#34446c'):styles[type][0];
     box(bases,paint,x,-.203,z,1.861,.402,1.861,.177);
-    box(bases,property?'#939dbb':paint,x,-.063,z,1.851,.126,1.851,.061);
+    box(bases,property?(sky?'#fff0af':beach?'#ffdfad':'#939dbb'):paint,x,-.063,z,1.851,.126,1.851,.061);
     const top=surface(scene,property?road:tileArt(type),x,.009,z,1.831,1.831);
     top.userData.index=id;clickable.push(top);
     if(property)top.rotation.y=dx?pi/2:0;

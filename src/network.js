@@ -48,4 +48,24 @@ for(const t of spaces) {
   }
   t.links=spaces.filter(b=>Math.abs(t.x-b.x)+Math.abs(t.z-b.z)===1).map(b=>b.id);
 }
-export const METRO=spaces;
+const names={hospital:'医院',shop:'道具屋',bus:'巴士站',metro:'地铁站',bank:'银行',airport:'机场',police:'警局'};
+function themedBoard(regions,suffixes,offset){
+  const board=spaces.map(t=>({...t}));
+  let lot=0;
+  for(const t of board)if(t.price){
+    t.district=regions[Math.floor(lot/4)];
+    t.name=t.district+suffixes[lot++%4];
+  }
+  for(const group of [board.filter(t=>(t.dx||t.dz)&&!t.price),board.filter(t=>t.id&&!t.dx&&!t.dz)]){
+    group.forEach((t,i)=>{
+      t.type=spaces[group[(i+offset)%group.length].id].type;
+      t.name=names[t.type]?regions[i]+names[t.type]:signs[t.type];
+    });
+  }
+  return board;
+}
+const lagoon=themedBoard('椰林湾 海星滩 珍珠港 蓝鲸湾 灯塔岬 珊瑚礁 海螺湾 白沙岛 月牙港 薄荷湾 飞鱼岛 夕阳湾 海豚岬 风帆岛 贝壳湾 星砂岛'.split(' '),['码头','小径','集市','别院'],3);
+const sky=themedBoard('晨曦 彩虹 逐风 星羽 晴空 云鲸 流霞 月桂 飞絮 天琴 极光 雾隐 银穹 风铃 月影 星河'.split(' '),['云街','花园','天台','宫殿'],7);
+// The active scene, route planner and rule engine share a single board.
+export let METRO=spaces;
+export function selectBoard(theme){METRO=theme==='sky'?sky:theme==='lagoon'?lagoon:spaces;}

@@ -6,9 +6,9 @@ A self-contained, browser-based 3D property board game. Explore a branching city
 
 ## Features
 
-- Three 3D maps: Starlight Metropolis (112 spaces), Starlight City, and Sunny Island (28 spaces each).
+- Three 112-space maps, Starlight Metropolis, Coral Islands and Sky City.
 - Local games for up to four seats. Empty seats are filled by CPU players.
-- Three modes on the new city map: timed, classic, and target.
+- Three modes on all three maps: timed, classic, and target.
 - A branching road network, 64 properties, public facilities, shops, transit, and a bank.
 - Six property levels, from an empty lot to a skyscraper, with district bonuses and landmarks.
 - Sixteen usable items, including bubble traps, roadblocks, travel cards, and property upgrades.
@@ -22,16 +22,16 @@ A self-contained, browser-based 3D property board game. Explore a branching city
 Open the link above, or open `index.html` in a current browser with WebGL 2 enabled. The game can run offline from the bundled HTML file.
 
 1. Choose a map, the number of human players, and a game mode or turn limit.
-2. Press **GO** or **Space** to roll. In Starlight Metropolis, choose a direction at intersections using the arrows or route buttons.
+2. Press **GO** or **Space** to roll. Choose a direction at intersections using the arrows or route buttons.
 3. Buy unowned properties, upgrade your own properties, and collect rent from visitors.
 4. Use one item before rolling, or open the backpack to review available items.
 5. Use the mini-map to locate facilities and properties. Click a tile or player portrait for details.
 
 Drag to rotate the camera. Use the mouse wheel or a two-finger gesture to zoom. The **Map** control or **M** key toggles the overview. During CPU turns, use the roll control to change CPU speed.
 
-### Starlight Metropolis
+### Starlight Metropolis, Coral Islands and Sky City
 
-The new map has 112 connected spaces, including 64 properties, 16 public facilities, and 15 chance spaces. Each player starts with 8,000 coins and receives 1,000 when passing the start. The route branches, so the same roll can lead to different destinations.
+Each map has 112 connected spaces, including 64 properties, 16 public facilities, and 15 chance spaces. Each player starts with 8,000 coins and receives 1,000 when passing the start. The route branches, so the same roll can lead to different destinations.
 
 Properties can be developed through six levels: empty lot, cottage, villa, apartment, mall, and skyscraper. Owning two properties in a district increases rent. Completing a district unlocks a landmark and doubles its rent. The bank supports deposits, loans, mortgages, and redemptions. Shops sell items, while airports, bus stops, and metro stations provide travel.
 
@@ -45,9 +45,9 @@ Game modes:
 - **Classic:** The last player remaining wins.
 - **Target:** The first player to reach 50,000 total assets wins.
 
-### Starlight City and Sunny Island
+Coral Islands (珊瑚群岛) opens in daylight. Wooden walkways cross turquoise water between sandy islands. Sky City (云端天城) features floating castles, hot air balloons and a path above the clouds. All three maps share a road network, but facilities and bonus spaces occupy different locations.
 
-These legacy maps each have 28 spaces and support 10, 20, or 30 turns. They use a four-item set and the timed win condition. Rent, property purchases, upgrades, CPU play, and animated money effects are supported.
+Existing Starlight City and Sunny Island saves can still be loaded.
 
 ## Saves and privacy
 

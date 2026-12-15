@@ -38,7 +38,7 @@ function showMenu(){
 function hideMenu(){
   inMenu=false;menu.hidden=true;document.body.classList.remove('at-menu');last=undefined;
 }
-const fresh=(humans=1,rounds=30,map='metro',mode='timed')=>({g:map==='metro'?metroGame({humans,rounds,mode}):{...createGame({humans,rounds}),map},log:[]});
+const fresh=(humans=1,rounds=30,map='metro',mode='timed')=>({g:['sky','lagoon'].includes(map)?{...metroGame({humans,rounds,mode}),theme:map,daytime:'day'}:map==='metro'?metroGame({humans,rounds,mode}):{...createGame({humans,rounds}),map},log:[]});
 const current=()=>g.players[g.turn];
 const snapshot=()=>({g,log});
 const choosing=()=>g.phase==='buy'||g.phase==='upgrade';

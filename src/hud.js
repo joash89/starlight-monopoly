@@ -96,17 +96,18 @@ export function makeHUD(faces) {
     modal.scrollTop=0;
     modal.querySelector('button:focus')?.blur();
   }
-  function setup(g,n=humans(g),rounds=g.rounds,map=g.map,mode=g.mode||'timed'){
-    const large=map==='metro',times=large?[30,50,80,100]:[10,20,30];
-    if(!times.includes(rounds))rounds=large?30:20;
-    if(!large)mode='timed';
+  function setup(g,n=humans(g),rounds=g.rounds,map=g.theme||g.map,mode=g.mode||'timed'){
+    if(!['lagoon','sky'].includes(map))map='metro';
+    const times=[30,50,80,100];
+    if(!times.includes(rounds))rounds=30;
+
     const state={map,n,rounds,mode};
     const attrs=obj=>Object.entries(obj).map(([k,v])=>`data-${k}="${v}"`).join(' ');
     const select=(key,values,label)=>`<div class="selection">${values.map(v=>`<button data-do="config" ${attrs({...state,[key]:v})} class="${v===state[key]?'selected':''}">${label(v)}</button>`).join('')}</div>`;
-    show('新游戏',`<h3>地图 · ${large?'112 格':'28 格'}</h3>${select('map',Object.keys(maps),v=>maps[v])}
+    show('新游戏',`<h3>地图 · 112 格</h3>${select('map',['metro','lagoon','sky'],v=>maps[v])}
       <h3>同屏玩家</h3>${select('n',[1,2,3,4],v=>v+' 人')}
       <div class="seats">${NAMES.map((name,i)=>`<div>${avatar(i,faces)}<b>${name}</b><small>${i<n?'玩家 '+(i+1):'CPU'}</small></div>`).join('')}</div>
-      ${large?select('mode',Object.keys(modes),v=>modes[v]):''}
+      ${select('mode',Object.keys(modes),v=>modes[v])}
       ${mode==='timed'?select('rounds',times,v=>v+' 轮'):''}
       <p>${mode==='classic'?'坚持到最后一人获胜。':mode==='target'?'总资产率先达到 50,000 获胜。':'最后一轮结束时总资产最高者获胜。'}开始后会替换当前进度。</p>
       <button class="primary" data-do="new" ${attrs(state)}>开始游戏</button>`,false,'big-menu');
@@ -189,7 +190,7 @@ export function makeHUD(faces) {
     show('玩家详情',`<div class="allplayers">${el('.roster').innerHTML}</div><p>点击玩家查看地产、道具和总资产。</p>`);
   }
   function confirmSlot(save,slot,previous) {
-    const label=slot?maps[slot.g.map]+' · '+humanName[humans(slot.g)]+' · 第 '+slot.g.round+' 轮':'';
+    const label=slot?maps[slot.g.theme||slot.g.map]+' · '+humanName[humans(slot.g)]+' · 第 '+slot.g.round+' 轮':'';
     show(save?'存档':'读档', `<p>${slot?'已存进度　'+label:'这里还没有手动存档。'}</p>${!save&&previous?`<button class="setting" data-do="previous">继续旧版 · ${maps[previous.g.map]} · 第 ${previous.g.round} 轮</button>`:''}
       ${slot||save?`<p>${save?'当前进度将保存到本机的手动存档位。':'读取后将替换本局进度。'}</p>${primary(save?'write':'read',save?(slot?'覆盖存档':'保存进度'):'读取进度')}`:primary('close','知道了')}`);
   }

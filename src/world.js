@@ -6,6 +6,7 @@ import {coast} from './coast.js';
 import {createCharacter,animateCharacter} from './characters.js';
 import {createCity,cityCenter} from './city.js';
 import {createMetropolis,metroCenter} from './metropolis.js';
+import {selectBoard} from './network.js';
 import {createJourney,createWeather} from './journey.js';
 
 function lighting(scene, shadows=false) {
@@ -52,7 +53,8 @@ export function makeWorld(canvas,marker,inspect,tick) {
   });
   let game,active=0,walking=null,zoom=1,angle=0,panX=0,panY=0;
   let width,height,screenScale,night=true,wide=false,progress=0,yaw=0,pitchBias=0;
-  let level,city,island,metro,journey,weather,map;
+  let level,city,island,journey,weather,map,theme;
+  const boards=new Map();
   const vec=new T.Vector3(),dir=new T.Vector3(),target=new T.Vector3();
   const focus=new T.Vector3(),eye=new T.Vector3();
   const fill=new T.PointLight(0xffedd2,5.9,5.7,1.8);
@@ -166,17 +168,20 @@ export function makeWorld(canvas,marker,inspect,tick) {
   canvas.ondblclick=reset;
   resize();window.addEventListener('resize',resize);
   function sync(g) {
-    if(!level||map!==g.map){
+    if(!level||map!==g.map||theme!==g.theme){
+      theme=g.theme;selectBoard(theme);
       map=g.map;
       night=map!=='island';
       document.body.classList.toggle('metro',map==='metro');
       document.body.classList.toggle('island',!night);
       if(map==='metro'){
-        metro??=createMetropolis();
-        journey??=createJourney(metro.scene);
-        weather??=createWeather(metro.scene);
+        if(!boards.has(theme)){
+          const board=createMetropolis(theme);
+          boards.set(theme,{board,journey:createJourney(board.scene),weather:createWeather(board.scene)});
+        }
+        ({board:level,journey,weather}=boards.get(theme));
       }
-      level=map==='metro'?metro:night?(city??=createCity()):(island??=createIsland());
+      if(map!=='metro')level=night?(city??=createCity()):(island??=createIsland());
       if(night)level.scene.add(fill);
       level.scene.add(team);
       wide=false;reset();ready=false;

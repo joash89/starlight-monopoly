@@ -127,7 +127,7 @@ export function createWeather(scene){
   geo.setAttribute('position',new T.BufferAttribute(drops,3));
   const rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xbce1ff,opacity:.49,transparent:true,depthWrite:false}));
   rain.frustumCulled=false;scene.add(rain);
-  const layer=document.createElement('div');
+  const layer=document.querySelector('#sky')||document.createElement('div');
   layer.id='sky';document.querySelector('#island').after(layer);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   return (g,focus,dt,wide)=>{

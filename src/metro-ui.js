@@ -5,7 +5,7 @@ import {atlas,atlasKey} from './atlas.js';
 import {itemIcon,icon} from './icons.js';
 
 export const modes={timed:'限时模式',classic:'经典模式',target:'目标模式'};
-export const maps={metro:'星光都会',city:'星光之城',island:'晴空海岛'};
+export const maps={sky:'云端天城',lagoon:'珊瑚群岛',metro:'星光都会',city:'星光之城',island:'晴空海岛'};
 const levels=['空地','小屋','别墅','公寓','商场','摩天大楼'];
 const weather={clear:'晴朗',rain:'降雨',storm:'雷雨',rainbow:'彩虹'};
 const daytime={day:'白天',sunset:'黄昏',night:'夜晚'};
@@ -61,7 +61,7 @@ export function makeMetroUI(hud,show,avatar,data,primary){
   function fullMap(g,selected=current(g).pos) {
     const p=METRO[selected],l=g.lands[selected],trap=g.traps[selected];
     const meta=p.price?`${p.district}区 · ${l.owner===null?'地价 '+p.price:NAMES[l.owner]+' · '+levels[l.level]+' · 租金 '+R.rent(g,p.id)}`:p.name;
-    show('星光都会',`<div class="atlas-box">${atlas(g,false,[selected])}</div>
+    show(maps[g.theme||g.map],`<div class="atlas-box">${atlas(g,false,[selected])}</div>
       <button class="map-info" data-do="details" data-id="${selected}">#${selected} ${p.name}　${p.price?meta:'查看详情'}${trap?' · '+R.CARDS[trap.type].name:''} ›</button>
       ${atlasKey(g)}`,false,'atlas-dialog');
   }
@@ -146,7 +146,7 @@ export function makeMetroUI(hud,show,avatar,data,primary){
 
 
   function help(g) {
-    show('星光都会 · 玩法',`<div class="instructions">
+    show(maps[g.theme||g.map]+' · 玩法',`<div class="instructions">
     <h3>${modes[g.mode]}</h3>
     <p>${g.mode==='timed'?'第 '+g.rounds+' 轮结束时，总资产最高者获胜。':g.mode==='target'?'率先达到 50,000 总资产即可获胜。':'坚持到最后一人获胜，第 31 轮起逐轮增加城市管理费。'}总资产包括金币、存款和房产净值，扣除未还贷款。玩家须在付不起费用且现金、存款和可售地产都用尽时才会破产出局。资产归零本身不会淘汰玩家。只剩一名玩家时提前获胜。</p>
     <h3>走哪条路</h3><p>点 GO 掷骰子。在岔路口点箭头选择方向，不能原路折返。经过起点领 1,000 金币。右上角小地图可查看设施、陷阱和各家地产。点全图俯瞰城市，拖动旋转，滚轮或双指缩放。</p>

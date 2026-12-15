@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {skyBlocks} from './sky.js';
+import {lagoonBlocks} from './lagoon.js';
 import {cityBlocks} from './metro-blocks.js';
 import {metroTrack} from './metro-tiles.js';
 
@@ -10,7 +12,7 @@ const lighting={
   day:    {sky:0x9fdbff,haze:0xb2def7,fill:0xe3f4ff,bounce:0xb9cced,key:0xfff0dc,edge:0x9bc9ff,power:[1.67,1.96,.57],glow:.13},
 };
 
-export function createMetropolis(){
+export function createMetropolis(theme){
   const scene=new T.Scene();
   scene.background=new T.Color();
   scene.fog=new T.FogExp2(0x3b3571,.012);
@@ -20,7 +22,7 @@ export function createMetropolis(){
   sun.shadow.bias=-.00024;sun.shadow.normalBias=.034;sun.shadow.radius=2.4;
   rim.position.set(4,8,-9);
   scene.add(fill,sun,sun.target,rim);
-  const blocks=cityBlocks(scene);
+  const blocks=theme==='sky'?skyBlocks(scene):theme==='lagoon'?lagoonBlocks(scene):cityBlocks(scene);
   let lastLight='',density=.012,full=null;
   const cloud=new T.Color('#727da3');
   function weather(time='night',condition='clear'){
@@ -42,7 +44,7 @@ export function createMetropolis(){
     rim.intensity=palette.power[2];
     blocks.light(palette.glow,cover>0);
   }
-  const track=metroTrack(scene,blocks.wash,weather);
+  const track=metroTrack(scene,blocks.wash,weather,theme);
   blocks.collectLights();weather();
   const radius=new T.Sphere(),clip=new T.Frustum(),vp=new T.Matrix4();
   const ground=new T.Vector3(),dir=new T.Vector3();

@@ -5,14 +5,14 @@ import {createBoat} from './landmarks.js';
 const sea=-.73;
 const height=-.43;
 const rand=random(9653);
-function ocean(scene) {
+export function ocean(scene,archipelago=false) {
   const mat=new T.ShaderMaterial({
-    uniforms:{t:{value:0}},
+    uniforms:{t:{value:0},brightness:{value:1}},
     vertexShader:`varying vec2 pt;
     void main(){pt=(modelMatrix*vec4(position,1.)).xz;
       gl_Position=projectionMatrix * modelViewMatrix * vec4(position,1.);}`,
     fragmentShader:`varying vec2 pt;
-    uniform float t;
+    uniform float t,brightness;
     vec2 hash(vec2 p){
       p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));
       return fract(sin(p)*43758.5453);
@@ -31,7 +31,7 @@ function ocean(scene) {
     void main(){
       vec2 p=pt;
       vec2 b=abs(p)-vec2(6.93,5.18);
-      float d=length(max(b,vec2(0.)))+min(max(b.x,b.y),0.)-1.52;
+      float d=${archipelago?'min(length(p-9.5*clamp(floor(p/9.5+.5),-1.,1.))-2.25,length(p-23.*vec2(cos(floor(atan(p.y,p.x)/.785398+.5)*.785398),sin(floor(atan(p.y,p.x)/.785398+.5)*.785398)))-3.)':'length(max(b,vec2(0.)))+min(max(b.x,b.y),0.)-1.52'};
       d+=.083*sin(pt.x*3.3+pt.y*3.83)+.04*sin(pt.x*6.-pt.y*5.);
       p+=.10*sin(p.yx*3.7+t*.7)+.06*sin(p.xy*7.-t*.4);
       float v=vor(p*vec2(1.03,1.28)+t*.08);
@@ -44,12 +44,12 @@ function ocean(scene) {
       float ripple=abs(d+.07*sin(t*1.8-1.)-.22);
       water+=vec3(.34,.18,.1)*(1.-smoothstep(.03,.09,ripple));
       water+=vec3(.28,.12,.07)*(1.-smoothstep(.01,.044,abs(d-.59+.12*sin(t*1.8))))*smoothstep(.02,.14,v);
-      gl_FragColor=vec4(water,1.);
+      gl_FragColor=vec4(water*brightness,1.);
     }`
   });
   const water=mesh(scene,new T.PlaneGeometry(120,120),mat,0,sea,0);
   water.rotation.x=-pi/2;water.castShadow=false;water.receiveShadow=false;
-  return mat.uniforms.t;
+  return archipelago?mat.uniforms:mat.uniforms.t;
 }
 
 // Nested, slightly uneven contours form the island's rolled sand and turf edges.
@@ -135,7 +135,7 @@ function deck(root){
   for(let k of [-.75,.72])box(p,'#955831',0,-.495,k,4.18,.17,.18);
 }
 
-function balloon(scene,x,y,z,s,color) {
+export function balloon(scene,x,y,z,s,color) {
   const p=group(scene,x,y,z,.35,s);
   for(let i=0;i<10;i++){
     const a=group(p,0,0,0,tau*i/10);
