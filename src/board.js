@@ -4,7 +4,7 @@ import {TILES} from './rules.js';
 import {cottage} from './town.js';
 
 export const COLORS=['#ff523e','#268bff','#23ba78','#ffac16'];
-export const NAMES=['小柚','阿蓝','团团','布丁'];
+export const NAMES=['JOASH','ZHUIE','BLENG','AUN'];
 export const TILE_SIZE=1.7;
 export function center(i) {
   const a=i<8?[i-4,3]:i<14?[4,11-i]:i<22?[18-i,-3]:[-4,i-25];
