@@ -6,8 +6,8 @@ const serving = process.argv.includes('--serve');
 const options = { entryPoints: ['src/main.js'], bundle: true, minify: true, write: false, target: ['es2020'], charset: 'utf8' };
 async function render(result) {
   const read = file => readFile(file, 'utf8');
-  const [html, css, dialog, metro, license] = await Promise.all(['src/page.html','src/style.css','src/dialog.css','src/metro.css','node_modules/three/LICENSE'].map(read));
-  return html.replace('/*STYLE*/', () => css+dialog+metro).replace('/*GAME*/', () => result.outputFiles[0].text.replaceAll('</script','<\\/script'))
+  const [html, css, dialog, metro, menu, license] = await Promise.all(['src/page.html','src/style.css','src/dialog.css','src/metro.css','src/menu.css','node_modules/three/LICENSE'].map(read));
+  return html.replace('/*STYLE*/', () => css+dialog+metro+menu).replace('/*GAME*/', () => result.outputFiles[0].text.replaceAll('</script','<\\/script'))
     + '\n<!-- Three.js\n' + license + '-->\n';
 }
 if (serving) {

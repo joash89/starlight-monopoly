@@ -24,6 +24,20 @@ const prefs=read('prefs')||{speed:1,sound:true};
 const audio=makeAudio(prefs);
 const {chime,unlock:enableSound}=audio;
 let g,log,world,ui,task,wait,elapsed,last,temporary=0;
+const menu=document.querySelector('#main-menu');
+let inMenu=false,menuStarted=false;
+function showMenu(){
+  inMenu=true;menu.hidden=false;document.body.classList.add('at-menu');
+  menu.querySelector('[data-do="menu-resume"]').hidden=!slot('auto');
+  ui.close();ui.payments.clear();ui.dice([]);say('');
+  if(!menuStarted){
+    const preview=fresh();g=preview.g;log=[];
+    world.load(g);ui.view(false,true);menuStarted=true;
+  }
+}
+function hideMenu(){
+  inMenu=false;menu.hidden=true;document.body.classList.remove('at-menu');last=undefined;
+}
 const fresh=(humans=1,rounds=30,map='metro',mode='timed')=>({g:map==='metro'?metroGame({humans,rounds,mode}):{...createGame({humans,rounds}),map},log:[]});
 const current=()=>g.players[g.turn];
 const snapshot=()=>({g,log});
@@ -48,6 +62,7 @@ function schedule(flow) {
 }
 function tick(ms) {
   const dt=Math.min(ms-(last??ms),120);last=ms;
+  if(inMenu)return;
   if(ui.open)return;
   ui.metro.reposition();
   if(temporary>0&&(temporary-=dt)<=0)say('');
@@ -160,6 +175,7 @@ function* turn(){
   yield* play();
 }
 function load(data) {
+  hideMenu();
   task=null;ui.close();ui.metro.hideRoute();ui.metro.incident([]);ui.payments.clear();ui.dice([]);say('');
   g=data.g;log=data.log;
   for(const player of g.players)player.items.build??=1;
@@ -177,6 +193,10 @@ function mapView() {ui.view(world.overview(),g.map!=='island');}
 function perform({do:action,id,type,n,rounds,map,mode}){
   const index=Number(id),count=Number(n);
   switch(action) {
+    case 'menu-new':ui.setup(g);break;
+    case 'menu-resume':{const saved=slot('auto');if(saved)load(saved);break;}
+    case 'menu-help':ui.help(g);break;
+    case 'main-menu':showMenu();break;
     case 'close':ui.close();break;
     case 'players':ui.allPlayers(g);break;
     case 'player':ui.player(g,index);break;
@@ -227,6 +247,7 @@ function init() {
   world=makeWorld(document.querySelector('#island'),document.querySelector('#marker'),
     i=>{if(!ui.open)ui.tile(g,i);},tick);
   ui=makeHUD(world.faces);
+  document.querySelector('.viewtools').insertAdjacentHTML('beforeend','<button class="circle menu-return" data-do="main-menu" title="主菜单" aria-label="主菜单">⌂</button>');
   run=makeMetroFlow({world,ui,record,refresh,say,showPayments,speed,chime});
   document.addEventListener('click',e=>{
     const btn=e.target.closest('button,[data-do=atlasTile]');
@@ -235,19 +256,19 @@ function init() {
     if(btn.dataset.do!=='yes')chime([706],.026,.036);
   });
   document.addEventListener('keydown',e=>{
-    if(e.repeat||ui.open||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(inMenu||e.repeat||ui.open||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();enableSound();startRoll();}
     if(e.code==='KeyM')mapView();
     if(e.code==='Escape'){world.reset();ui.view(false,g.map!=='island');}
   });
   modal.addEventListener('cancel',e=>{if(modal.dataset.lock)e.preventDefault();});
   modal.addEventListener('click',e=>{if(e.target===modal&&!modal.dataset.lock)ui.close();});
-  let resume=slot('auto');
+  const resume=slot('auto');
   if(!read('upgraded')){
-    if(resume&&resume.g.map!=='metro'&&!slot('previous')&&store('previous',resume))resume=null;
+    if(resume&&resume.g.map!=='metro'&&!slot('previous'))store('previous',resume);
     store('upgraded',true);
   }
-  load(resume||fresh());
+  showMenu();
   document.querySelector('#loading').remove();
 }
 try{init();}catch(error) {
