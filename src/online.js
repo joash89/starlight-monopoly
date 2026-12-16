@@ -97,7 +97,7 @@ export function online(ui,fresh,load,snapshot,dispatch,home){
     document.body.classList.toggle('waiting',g.turn!==r.seat||r.pending||!r.connected);
     const absent=r.host&&r.list.slice(1).find(p=>Date.now()-r.seen.get(p.id)>18000);
     badge.hidden=false;
-    badge.textContent=r.code+' · P'+(r.seat+1)+' · '+(!r.connected?'重连中':absent?'等待'+absent.name+'重连':r.pending?'同步中':g.phase==='over'?'已结束':g.turn===r.seat?'轮到你':NAMES[g.turn]+' 行动中')+' ×';
+    badge.textContent='P'+(r.seat+1)+' · '+(!r.connected?'重连中':absent?'等待'+absent.name+'重连':r.pending?'同步中':g.phase==='over'?'已结束':g.turn===r.seat?'轮到你':NAMES[g.turn]+' 行动中')+' ×';
   }
   function publish(){
     if(!r?.host)return;
