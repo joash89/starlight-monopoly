@@ -1,11 +1,12 @@
 import {online} from './online.js';
-import {options} from './metro-rules.js';
+import {random} from './shapes.js';
+import {options,withRuleRandom} from './metro-rules.js';
 let net;
 import {makeTargeting} from './targeting.js';
 let aim;
 import {createGame as metroGame} from './metro-rules.js';
 import {makeMetroFlow} from './metro-flow.js';
-let run;
+let run,ruleRandom;
 import {makeAudio} from './audio.js';
 import {makeWorld} from './world.js';
 import {createGame,TILES,advance,land,roll,decide,useItem,cpuBuy,cpuItem} from './rules.js';
@@ -53,14 +54,13 @@ function record(text) {
 }
 function refresh(){
   world.sync(g);ui.refresh(g,prefs);if(net.active){
-    if(net.host&&!current().human&&g.phase!=='over')net.sync();
-    else net.paint();
+    net.paint();
   }else store('auto',snapshot());
 }
 function say(text,ms=0){ui.say(text);temporary=ms;}
-function speed(){return current().human?1:prefs.speed;}
+function speed(){return current().human?1:(!net.host&&net.playback?net.playback.speed:prefs.speed);}
 function next(){
-  const result=task.next();
+  const result=net.playback?withRuleRandom(ruleRandom,()=>task.next()):task.next();
   if(result.done){
     task=null;
     if(net.active&&net.host&&current().human&&net.seat!==g.turn&&g.phase!=='over'){
@@ -68,7 +68,7 @@ function next(){
     }
     net.sync();return;
   }
-  wait=result.value;elapsed=0;
+  wait=result.value;elapsed=0;net.cue(speed());
 }
 function schedule(flow) {
   task=flow;
@@ -84,7 +84,10 @@ function tick(ms) {
   elapsed+=dt*Math.min(speed(),wait.speedLimit??Infinity);
   const fraction=Math.min(1,elapsed/wait.time);
   wait.frame?.(fraction);
-  if(fraction>=1)next();
+  if(fraction>=1){
+    if(net.playback&&!net.host){wait.frame=null;return;}
+    next();
+  }
 }
 function* move() {
   const p=current(),from=p.pos;
@@ -193,7 +196,7 @@ function load(data,remote=false) {
   hideMenu();
   task=null;ui.close();ui.metro.hideRoute();ui.metro.incident([]);ui.payments.clear();ui.dice([]);say('');
   g=data.g;log=data.log;
-  for(const player of g.players)player.items.build??=1;
+  if(!remote)for(const player of g.players)player.items.build??=1;
   if(remote&&document.body.classList.contains('network')&&!current().human&&g.phase!=='over'){
     refresh();say(NAMES[g.turn]+' 行动中',800);return;
   }
@@ -283,9 +286,16 @@ function init() {
     i=>{if(!ui.open&&!inMenu){if(aim.active)aim.pick(i);else ui.tile(g,i);}},tick);
   ui=makeHUD(world.faces);
   aim=makeTargeting(world,ui);
-  net=online(ui,fresh,load,snapshot,m=>{
+  net=online(ui,fresh,load,snapshot,(m,seed)=>{
+    ruleRandom=random(seed);
     const action=m.do;
     schedule(run(g,{action,type:m.type,n:Number(m.n),branch:action==='branch'?Number(m.id):undefined}));
+  },count=>{
+    let advanced=0;
+    while(task&&advanced<count){
+      wait.frame?.(1);next();advanced++;
+    }
+    return advanced;
   },()=>{task=null;aim.stop();ui.metro.hideRoute();ui.metro.incident([]);menuStarted=false;showMenu();});
   document.querySelector('.viewtools').insertAdjacentHTML('beforeend','<button class="circle menu-return" data-do="main-menu" title="主菜单" aria-label="主菜单">⌂</button>');
   run=makeMetroFlow({world,ui,record,refresh,say,showPayments,speed,chime});

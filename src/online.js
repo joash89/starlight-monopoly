@@ -17,7 +17,7 @@ function legal(g,m){
     default:return false;
   }
 }
-export function online(ui,fresh,load,snapshot,dispatch,home){
+export function online(ui,fresh,load,snapshot,dispatch,catchUp,home){
   let db,r,timer;
   const badge=document.createElement('button');
   badge.id='roomStatus';badge.hidden=true;badge.dataset.do='netExit';document.body.append(badge);
@@ -94,18 +94,32 @@ export function online(ui,fresh,load,snapshot,dispatch,home){
     if(!r?.playing)return;
     const g=snapshot().g;
     document.body.classList.add('network');
-    document.body.classList.toggle('waiting',g.turn!==r.seat||r.pending||!r.connected);
+    document.body.classList.toggle('waiting',g.turn!==r.seat||r.playback||r.pending||!r.connected);
     const absent=r.host&&r.list.slice(1).find(p=>Date.now()-r.seen.get(p.id)>18000);
     badge.hidden=false;
-    badge.textContent='P'+(r.seat+1)+' · '+(!r.connected?'重连中':absent?'等待'+absent.name+'重连':r.pending?'同步中':g.phase==='over'?'已结束':g.turn===r.seat?'轮到你':NAMES[g.turn]+' 行动中')+' ×';
+    badge.textContent='P'+(r.seat+1)+' · '+(!r.connected?'重连中':absent?'等待'+absent.name+'重连':r.pending?'同步中':g.phase==='over'?'已结束':g.turn===r.seat&&!r.playback?'轮到你':NAMES[g.turn]+' 行动中')+' ×';
+  }
+  // Keep the last decision snapshot for reconnects. Each cue is cumulative
+  // so losing an intermediate message cannot skip a rule operation.
+  function start(move){
+    r.playback={move,seed:crypto.getRandomValues(new Uint32Array(1))[0],step:0};
+    ui.close();paint();dispatch(move,r.playback.seed);
+  }
+  function cue(speed){
+    if(!r?.host||!r.playback)return;
+    r.playback.step++;
+    r.playback.speed=speed;
+    send('cue',{rev:r.rev,...r.playback});
   }
   function publish(){
     if(!r?.host)return;
     send('state',{list:r.list,rev:r.rev,data:r.data});
+    if(r.playback)send('cue',{rev:r.rev,...r.playback});
   }
   function sync(){
     if(!r?.playing)return;
     if(r.host){
+      r.playback=null;
       const {g,log}=snapshot();
       r.data=structuredClone({g,log:log.slice(-40)});r.rev++;publish();
     }
@@ -130,13 +144,27 @@ export function online(ui,fresh,load,snapshot,dispatch,home){
       }else if(seat>0){
         r.seen.set(m.from,Date.now());
         if(m.event==='bye'&&!r.playing){r.list.splice(seat,1);lobby();publish();}
-        if(m.event==='move'&&m.move&&m.rev===r.rev&&r.data&&r.data.g.turn===seat&&legal(r.data.g,m.move)){
-          r.data=null;ui.close();dispatch(m.move);
+        if(m.event==='move'&&m.move&&m.rev===r.rev&&!r.playback&&r.data&&r.data.g.turn===seat&&legal(r.data.g,m.move)){
+          start(m.move);
         }
       }
       return;
     }
     if(r.owner&&m.from!==r.owner)return;
+    if(m.event==='cue'&&r.playing&&m.rev===r.rev){
+      if(!Number.isInteger(m.seed)||!Number.isSafeInteger(m.step)||m.step<1||![1,2,4].includes(m.speed))return;
+      if(!r.playback){
+        if(!m.move||!legal(snapshot().g,m.move))return;
+        r.pending=false;r.playback={seed:m.seed,step:1,speed:m.speed};
+        ui.close();paint();dispatch(m.move,m.seed);
+      }
+      const play=r.playback;
+      if(play.seed===m.seed&&m.step>play.step){
+        play.speed=m.speed;
+        play.step+=catchUp(Math.min(64,m.step-play.step));
+      }
+      return;
+    }
     if(m.event==='reject'&&m.to===player)return leave('房间已开局、已满或昵称重复');
     if(m.event==='bye'&&r.owner)return leave('房主已离开');
     if(m.event==='ping'&&r.owner){
@@ -155,7 +183,7 @@ export function online(ui,fresh,load,snapshot,dispatch,home){
     const {g,log}=m.data;
     if(g?.map!=='metro'||g.players?.length!==4||g.lands?.length!==112||!Array.isArray(log)||
       /[<>&]|\\u00(?:3c|3e)/i.test(JSON.stringify(m.data)))return;
-    r.rev=m.rev;r.list=m.list;r.playing=true;r.pending=false;names();
+    r.playback=null;r.rev=m.rev;r.list=m.list;r.playing=true;r.pending=false;names();
     load(m.data,true);paint();
   }
   function connect(host){
@@ -211,12 +239,13 @@ export function online(ui,fresh,load,snapshot,dispatch,home){
     }
     if(['save','load','new','config','previous','read','write'].includes(m.do))return true;
     if(!moves.includes(m.do)&&!['item','bag','mission'].includes(m.do))return false;
-    if(snapshot().g.turn!==r.seat||r.pending||!r.connected)return true;
-    if(!r.host&&moves.includes(m.do)){
+    if(snapshot().g.turn!==r.seat||r.playback||r.pending||!r.connected)return true;
+    if(moves.includes(m.do)){
       if(!legal(snapshot().g,m))return true;
+      if(r.host){start(m);return true;}
       ui.close();ui.metro.hideRoute();r.pending={move:m,rev:r.rev};paint();send('move',r.pending);return true;
     }
     return false;
   }
-  return {openInvite,handle,sync,paint,get active(){return !!r?.playing;},get seat(){return r?.seat;},get host(){return r?.host;}};
+  return {cue,get playback(){return r?.playback;},openInvite,handle,sync,paint,get active(){return !!r?.playing;},get seat(){return r?.seat;},get host(){return r?.host;}};
 }

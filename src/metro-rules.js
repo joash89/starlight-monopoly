@@ -39,12 +39,19 @@ const owned = (g,id) => METRO.filter(t => g.lands[t.id].owner === id);
 const emptyLand = () => ({ owner: null, level: 0, mortgage: 0, doubled: false });
 const action = () => ({ messages: [], payments: [] });
 const choice = (n,label,hint='') => ({ n,label,hint });
-const draw = a => a[Math.floor(Math.random()*a.length)];
-const dice = () => 1 + Math.floor(Math.random()*6);
+// Scope the shared random stream to one synchronous rule step.
+let drawRandom=()=>Math.random();
+export function withRuleRandom(source,step){
+  const previous=drawRandom;
+  drawRandom=source;
+  try{return step();}finally{drawRandom=previous;}
+}
+const draw = a => a[Math.floor(drawRandom()*a.length)];
+const dice = () => 1 + Math.floor(drawRandom()*6);
 function shuffle(list) {
   const bag = [...list];
   for (let i=bag.length-1; i>0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
+    const j = Math.floor(drawRandom()*(i+1));
     [bag[i],bag[j]] = [bag[j],bag[i]];
   }
   return bag;
@@ -461,7 +468,7 @@ export function service(g,n) {
     case 'mortgage': g.lands[target].mortgage = amount; receive(result,p,amount,item.label); break;
     case 'redeem': g.lands[target].mortgage = 0; charge(g,result,amount,item.label); break;
     case 'travel':
-      if (g.weather === 'storm' && Math.random()<.25) {
+      if (g.weather === 'storm' && drawRandom()<.25) {
         result.messages.push('雷雨延误，未扣票款');
         break;
       }
