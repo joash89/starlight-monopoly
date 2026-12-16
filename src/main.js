@@ -281,6 +281,23 @@ function perform({do:action,id,type,n,rounds,map,mode}){
     }
   }
 }
+// Compare only on entry. Never interrupt a room or a running local game.
+async function checkBuild(){
+  const build='__POCKET_BUILD__';
+  if(!/^https?:$/.test(location.protocol)||!inMenu||net.inRoom)return;
+  const url=new URL(location.href);
+  try{
+    const response=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});
+    if(!response.ok)return;
+    const {version}=await response.json();
+    if(!/^[a-f0-9]{20}$/.test(version)||version===build||!inMenu||net.inRoom||location.href!==url.href)return;
+    // A CDN may briefly serve different releases. Retry only once per navigation.
+    if(url.searchParams.has('updating'))return;
+    url.searchParams.set('v',version);
+    url.searchParams.set('updating','1');
+    location.replace(url.href);
+  }catch{/* Offline or unavailable manifest: keep the loaded game playable. */}
+}
 function init() {
   world=makeWorld(document.querySelector('#island'),document.querySelector('#marker'),
     i=>{if(!ui.open&&!inMenu){if(aim.active)aim.pick(i);else ui.tile(g,i);}},tick);
@@ -320,6 +337,12 @@ function init() {
     store('upgraded',true);
   }
   showMenu();
+  const entry=new URL(location.href);
+  if(entry.searchParams.has('updating')){
+    entry.searchParams.delete('updating');
+    history.replaceState(history.state,'',entry.href);
+  }else checkBuild();
+  window.addEventListener('pageshow',e=>{if(e.persisted)checkBuild();});
   net.openInvite();
   window.addEventListener('hashchange',()=>{if(inMenu)net.openInvite();});
   document.querySelector('#loading').remove();

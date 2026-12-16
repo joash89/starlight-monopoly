@@ -247,5 +247,5 @@ export function online(ui,fresh,load,snapshot,dispatch,catchUp,home){
     }
     return false;
   }
-  return {cue,get playback(){return r?.playback;},openInvite,handle,sync,paint,get active(){return !!r?.playing;},get seat(){return r?.seat;},get host(){return r?.host;}};
+  return {cue,get inRoom(){return !!r;},get playback(){return r?.playback;},openInvite,handle,sync,paint,get active(){return !!r?.playing;},get seat(){return r?.seat;},get host(){return r?.host;}};
 }

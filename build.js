@@ -1,5 +1,6 @@
 import { build, context } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 
 const serving = process.argv.includes('--serve');
@@ -21,6 +22,9 @@ if (serving) {
     } catch (e) { res.writeHead(500); res.end(e.message); }
   }).listen(4173,'127.0.0.1',() => console.log('http://127.0.0.1:4173'));
 } else {
-  await writeFile('index.html',await render(await build(options)));
+  const page=await render(await build(options));
+  const version=createHash('sha256').update(page).digest('hex').slice(0,20);
+  await writeFile('index.html',page.replace('__POCKET_BUILD__',version));
+  await writeFile('version.json',JSON.stringify({version})+'\n');
   console.log('Built index.html');
 }
