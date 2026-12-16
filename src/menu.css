@@ -30,3 +30,62 @@
   .menu-badge{display:none}
 }
 @media(prefers-reduced-motion:reduce){.menu-actions button{transition:none}}
+
+#main-menu h1 i{display:inline-block;font-style:normal;transform-origin:50% 78%}
+#main-menu h1 span{position:relative;white-space:nowrap}
+.menu-play{position:relative;overflow:hidden;isolation:isolate}
+@media(prefers-reduced-motion:no-preference){
+  .menu-kicker{animation:menu-rise .38s ease-out backwards}
+  #main-menu h1 i{animation:title-bounce .62s ease-out .08s backwards}
+  #main-menu h1 i:nth-child(2){animation-delay:.16s}
+  #main-menu h1 i:nth-child(3){animation-delay:.24s}
+  #main-menu h1 i:nth-child(4){animation-delay:.32s}
+  #main-menu h1 small{animation:menu-rise .46s cubic-bezier(.2,.95,.35,1.5) .46s backwards}
+  #main-menu h1 span::after,#main-menu h1 span::before{
+    content:"";position:absolute;pointer-events:none;background:#fffbd0;
+    width:.32em;aspect-ratio:1;top:-.08em;right:-.14em;
+    clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%);
+    opacity:0;animation:title-glint 3.6s .78s infinite;
+  }
+  #main-menu h1 span::before{top:.11em;right:.2em;width:.18em;animation-delay:.96s}
+  .menu-tagline,.menu-actions button{animation:menu-rise .38s ease-out .55s backwards}
+  .menu-actions button{animation-delay:.62s}
+  .menu-actions button:nth-child(2){animation-delay:.69s}
+  .menu-actions button:nth-child(3){animation-delay:.76s}
+  .menu-play::before{
+    content:"";position:absolute;pointer-events:none;z-index:-1;inset:-30% auto -30% 0;width:42%;
+    background:linear-gradient(90deg,transparent,#fffde852 28%,#fffef1bd 46%,#fff5 54%,transparent 60%,#fff9 66%,transparent 84%);
+    transform:translateX(-150%) skewX(-23deg);animation:play-shine 3.5s 1s infinite;
+  }
+  .menu-play .menu-symbol{animation:play-halo 3.5s 1s infinite}
+}
+@keyframes title-bounce{
+  0%{opacity:0;transform:translateY(.42em) scale(.22) rotate(-13deg)}
+  45%{opacity:1;transform:translateY(-.08em) scale(1.12,1.18) rotate(4deg)}
+  67%{transform:translateY(.03em) scale(1.04,.93) rotate(-2deg)}
+  84%{transform:translateY(-.02em) scale(.99,1.04)}
+  100%{transform:none}
+}
+@keyframes menu-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes title-glint{0%,23%,100%{opacity:0;transform:scale(0) rotate(-35deg)}10%{opacity:1;transform:scale(1) rotate(20deg)}}
+@keyframes play-shine{0%{transform:translateX(-150%) skewX(-23deg)}32%,100%{transform:translateX(310%) skewX(-23deg)}}
+@keyframes play-halo{0%,32%,100%{box-shadow:inset 0 2px #fff5,0 0 0 0 #fff0}12%{box-shadow:inset 0 2px #fff9,0 0 13px 4px #fff5ac}}
+
+.online label{display:block;text-align:left;font-size:16rem;margin-top:14rem}
+.online input,.online select{display:block;width:100%;background:#f2efff;color:#382970;border:2px solid #d8cff9;border-radius:14rem;margin:8rem 0 15rem;padding:12rem;font:700 max(16px,16rem) system-ui;user-select:text}
+.online #invite{text-transform:uppercase;letter-spacing:2px}
+.online #netError{color:#b63745}
+.online .setting{justify-content:center}
+.online h2{user-select:text}
+#roomStatus{position:fixed;top:78rem;left:50%;transform:translateX(-50%);background:#312860ed;border:2px solid #fff1be;color:#ffe482;font-size:14rem;padding:7rem 14rem;border-radius:20rem;white-space:nowrap}
+.portrait #roomStatus{top:195rem}
+.aiming #roomStatus,.network .tools :is([data-do=save],[data-do=load]),.waiting .mission-tab{display:none}
+.waiting #hud :is(.roll,.bag,.bag-open){pointer-events:none;opacity:.48}
+.waiting #hud .bag button{pointer-events:none}
+.network .nameline b{max-width:125rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.online .inviteTools{display:grid;grid-template-columns:1fr 1fr;gap:9rem;margin:12rem 0}
+.online .inviteTools button{display:flex;align-items:center;justify-content:center;gap:6rem;padding:10rem 2rem;font-size:15rem;background:#ebe6ff;color:#51419e;border-radius:14rem;box-shadow:0 3rem #c4b9ee}
+.online .inviteTools button:last-child{background:linear-gradient(#8072eb,#604bd0);color:white;box-shadow:0 3rem #46359a}
+.inviteTools svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.online #shareStatus{font-size:14rem;color:#346554;text-align:center}
+.online #shareStatus input{text-transform:none;user-select:text}

@@ -62,7 +62,7 @@ export function makeHUD(faces) {
     const n=humans(g);
     const stage=g.round;
     el('.round').innerHTML=g.map==='metro'&&g.mode!=='timed'?`<b>${modes[g.mode].slice(0,2)}</b><span>${stage}<em>轮</em></span>`:`<b>轮 数</b><span>${stage}<em>/${g.rounds}</em></span>`;
-    el('.mode span').textContent=humanName[n];
+    el('.mode span').textContent=document.body.classList.contains('network')?'退出房间':humanName[n];
     sound.innerHTML=icon(prefs.sound?'sound':'mute');
     sound.title=prefs.sound?'关闭音效':'打开音效';
     sound.setAttribute('aria-label',sound.title);
@@ -147,7 +147,7 @@ export function makeHUD(faces) {
     show('游戏设置',`<h3>CPU 行动速度</h3><div class="selection">${[1,2,4].map(x=>`<button class="${x===prefs.speed?'selected':''}" data-do="speed" data-n="${x}">${x}×</button>`).join('')}</div>
     <button class="setting" data-do="sound">${icon(prefs.sound?'sound':'mute')}游戏音效 <b>${prefs.sound?'已开启':'已关闭'}</b></button>
     <button class="setting" data-do="center">${icon('center')}还原视角</button>
-    <p>游戏会自动保存到此浏览器。</p>${primary('setup','新游戏')}`);
+    ${document.body.classList.contains('network')?'<p>联机对局不会自动保存。</p>'+primary('setup','退出房间'):'<p>游戏会自动保存到此浏览器。</p>'+primary('setup','新游戏')}`);
   }
   function player(g,i) {
     if(g.map==='metro')return metro.player(g,i);
@@ -194,7 +194,7 @@ export function makeHUD(faces) {
     show(save?'存档':'读档', `<p>${slot?'已存进度　'+label:'这里还没有手动存档。'}</p>${!save&&previous?`<button class="setting" data-do="previous">继续旧版 · ${maps[previous.g.map]} · 第 ${previous.g.round} 轮</button>`:''}
       ${slot||save?`<p>${save?'当前进度将保存到本机的手动存档位。':'读取后将替换本局进度。'}</p>${primary(save?'write':'read',save?(slot?'覆盖存档':'保存进度'):'读取进度')}`:primary('close','知道了')}`);
   }
-  return {metro,payments,allPlayers,confirmSlot,view(wide,night){el('[data-do="map"] span').textContent=night?(wide?'跟随':'全图'):(wide?'全图':'放大');},refresh,setup,tile,item,settings,player,log,finish,help,dice,
+  return {show,metro,payments,allPlayers,confirmSlot,view(wide,night){el('[data-do="map"] span').textContent=night?(wide?'跟随':'全图'):(wide?'全图':'放大');},refresh,setup,tile,item,settings,player,log,finish,help,dice,
     say(text){notice.textContent=text;notice.classList.toggle('on',!!text);},
     get open(){return modal.open;},close(){modal.close();}};
 }

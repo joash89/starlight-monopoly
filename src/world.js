@@ -115,17 +115,59 @@ export function makeWorld(canvas,marker,inspect,tick) {
       fill.position.x+=Math.sin(yaw)*1.21;fill.position.y+=2.725;fill.position.z+=Math.cos(yaw)*1.21;
     }
   }
+  let savedView=null;
+  const marks=group(null);
+  const outline=new T.RingGeometry(.49,.64,32);
+  const ink=new T.MeshBasicMaterial({color:0xffec52,depthTest:false,depthWrite:false,transparent:true});
+  const border=new T.MeshBasicMaterial({color:0x6532aa,depthTest:false,depthWrite:false,transparent:true});
+  function selectTargets(ids){
+    if(!ids){
+      if(!savedView)return;
+      ({wide,zoom,angle,panX,panY,pitchBias}=savedView);
+      savedView=null;marks.removeFromParent();marks.clear();ready=false;clearHover();return;
+    }
+    savedView={wide,zoom,angle,panX,panY,pitchBias};
+    reset();wide=true;ready=false;level.scene.add(marks);
+    for(const i of ids){
+      const pin=group(marks);pin.position.copy(spot(i));pin.position.y=.12;
+      for(const mat of [border,ink]){
+        const circle=new T.Mesh(outline,mat);
+        circle.rotation.x=-pi/2;circle.renderOrder=mat===ink?102:101;
+        if(mat===border)circle.geometry=outer;
+        pin.add(circle);
+      }
+    }
+    if(ids.length===1)focusTarget(ids[0]);
+  }
+  const outer=new T.RingGeometry(.415,.72,32);
+  function focusTarget(i){
+    const v=spot(i);
+    zoom=map==='metro'?2.65:1.7;panX=v.x;
+    panY=-v.z*Math.sin(night?1.176:clamp(Math.asin(Math.min(1.56*height/width,1)),.779,.895));
+  }
   const cast=new T.Raycaster(),mouse=new T.Vector2();
   function detect(e){
     mouse.set(2*e.clientX/width-1,1-2*e.clientY/height);
     cast.setFromCamera(mouse,camera);
-    const hits=cast.intersectObjects(level.track.clickable,false);
+    const hits=cast.intersectObjects(savedView&&level.track.houses?
+      level.track.clickable.concat(level.track.houses.filter(Boolean)):level.track.clickable,!!savedView);
+    if(savedView){
+      for(const {object} of hits){
+        let id,visible=true;
+        for(let node=object;node;node=node.parent){
+          if(!node.visible)visible=false;
+          id??=node.userData.index;
+        }
+        if(visible&&id!==undefined)return id;
+      }
+      return -1;
+    }
     return hits.find(({object:o})=>o.visible&&o.parent.visible)?.object.userData.index??-1;
   }
   function clearHover(){level?.track.highlight(-1);canvas.style.cursor='grab';}
   function magnify(amount){
-    zoom=clamp(zoom*amount,night&&!wide?.66:1,2.13);
-    if(zoom<1.01)panX=panY=0;
+    zoom=clamp(zoom*amount,night&&!wide?.66:1,savedView?4:2.13);
+    if(!savedView&&zoom<1.01)panX=panY=0;
     clearHover();
   }
   canvas.addEventListener('wheel',e=>{
@@ -155,6 +197,8 @@ export function makeWorld(canvas,marker,inspect,tick) {
     drag.moved=true;clearHover();canvas.style.cursor='grabbing';
     if(night&&!wide){
       angle=drag.angle-dx*.005;pitchBias=clamp(drag.pitchBias+dy*.003,-.27,.69);
+    }else if(savedView){
+      panX=clamp(drag.panX-dx/screenScale,-18,18);panY=clamp(drag.panY+dy/screenScale,-18,18);
     }else if(zoom>1.01){
       panX=clamp(drag.panX-dx/screenScale,map==='metro'?-15:-7,map==='metro'?15:7);panY=clamp(drag.panY+dy/screenScale,map==='metro'?-14:-5.5,map==='metro'?14:5.5);
     }else angle=clamp(drag.angle-dx*.005,-.78,.78);
@@ -165,7 +209,7 @@ export function makeWorld(canvas,marker,inspect,tick) {
   };
   canvas.onpointercancel=e=>{down.delete(e.pointerId);drag=null;};
   canvas.onpointerleave=clearHover;
-  canvas.ondblclick=reset;
+  canvas.ondblclick=()=>{if(!savedView)reset();};
   resize();window.addEventListener('resize',resize);
   function sync(g) {
     if(!level||map!==g.map||theme!==g.theme){
@@ -261,7 +305,7 @@ export function makeWorld(canvas,marker,inspect,tick) {
     const {piece,shadow}=players[active];shadow.visible=false;
     journey.travel(kind,points,t,piece,yaw);
   }
-  return {faces,sync,walk,spot,screen,travel,stop(){journey?.reset();walking=null;sync(game);},reset(){wide=false;reset();ready=false;},
+  return {selectTargets,focusTarget,magnify,fitTargets:reset,faces,sync,walk,spot,screen,travel,stop(){journey?.reset();walking=null;sync(game);},reset(){wide=false;reset();ready=false;},
     overview(){const toggle=night?!wide:zoom<=1.01;reset();if(night)wide=toggle;else if(toggle)zoom=1.52;ready=false;return toggle;},
     load(g){journey?.reset();walking=null;wide=false;ready=false;reset();sync(g);},
     position(){return players[active].piece.position.clone();}};

@@ -245,7 +245,7 @@ function track(scene) {
   }
   batch(cursor,false);cursor.visible=false;
   return {
-    clickable,
+    clickable,houses,
     highlight(i){cursor.visible=i>=0;if(i>=0)cursor.position.copy(cityCenter(i)).y=.07;},
     update(g) {
       g.lands.forEach((l,i)=>{
@@ -256,7 +256,7 @@ function track(scene) {
         if(houses[i]){houses[i].traverse(child=>child.geometry?.dispose());lots[i].remove(houses[i]);houses[i]=null;}
         boards[i].visible=l.owner===null;
         if(l.owner!==null){
-          const h=ownedHouse(l);h.position.set(0,.234,-1.741);lots[i].add(h);houses[i]=h;
+          const h=ownedHouse(l);h.position.set(0,.234,-1.741);lots[i].add(h);h.userData.index=i;houses[i]=h;
         }
       });
     },

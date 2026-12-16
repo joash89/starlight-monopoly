@@ -1,3 +1,8 @@
+import {online} from './online.js';
+import {options} from './metro-rules.js';
+let net;
+import {makeTargeting} from './targeting.js';
+let aim;
 import {createGame as metroGame} from './metro-rules.js';
 import {makeMetroFlow} from './metro-flow.js';
 let run;
@@ -47,13 +52,22 @@ function record(text) {
   if(log.length>180)log.shift();
 }
 function refresh(){
-  world.sync(g);ui.refresh(g,prefs);store('auto',snapshot());
+  world.sync(g);ui.refresh(g,prefs);if(net.active){
+    if(net.host&&!current().human&&g.phase!=='over')net.sync();
+    else net.paint();
+  }else store('auto',snapshot());
 }
 function say(text,ms=0){ui.say(text);temporary=ms;}
 function speed(){return current().human?1:prefs.speed;}
 function next(){
   const result=task.next();
-  if(result.done){task=null;return;}
+  if(result.done){
+    task=null;
+    if(net.active&&net.host&&current().human&&net.seat!==g.turn&&g.phase!=='over'){
+      ui.close();ui.metro.hideRoute();
+    }
+    net.sync();return;
+  }
   wait=result.value;elapsed=0;
 }
 function schedule(flow) {
@@ -174,12 +188,27 @@ function* turn(){
   if(choice)useItem(g,choice.type,choice.n);
   yield* play();
 }
-function load(data) {
+function load(data,remote=false) {
+  aim.stop();
   hideMenu();
   task=null;ui.close();ui.metro.hideRoute();ui.metro.incident([]);ui.payments.clear();ui.dice([]);say('');
   g=data.g;log=data.log;
   for(const player of g.players)player.items.build??=1;
-  world.load(g);ui.view(false,g.map!=='island');refresh();schedule(g.map==='metro'?run(g):turn());
+  if(remote&&document.body.classList.contains('network')&&!current().human&&g.phase!=='over'){
+    refresh();say(NAMES[g.turn]+' 行动中',800);return;
+  }
+  world.load(g);ui.view(false,g.map!=='island');refresh();
+  if(remote){
+    if(g.phase==='over')ui.finish(g);
+    else if(net.seat===g.turn){
+      if(choosing())ui.tile(g,current().pos,true);
+      else if(g.phase==='service')ui.metro.service(g);
+      else if(g.phase==='moving')ui.metro.route(g,options(g),world.screen);
+      else say('轮到你了',1200);
+    }else say('等待'+NAMES[g.turn]+'行动',1200);
+    return;
+  }
+  schedule(g.map==='metro'?run(g):turn());
 }
 function changeSpeed(n) {
   prefs.speed=n;store('prefs',prefs);ui.refresh(g,prefs);
@@ -192,6 +221,12 @@ function startRoll(){
 function mapView() {ui.view(world.overview(),g.map!=='island');}
 function perform({do:action,id,type,n,rounds,map,mode}){
   const index=Number(id),count=Number(n);
+  if(aim.active){
+    const confirmed=aim.action(action,index,count);
+    if(confirmed)perform(confirmed);
+    return;
+  }
+  if(net.handle({do:action,id,type,n,rounds,map,mode}))return;
   switch(action) {
     case 'menu-new':ui.setup(g);break;
     case 'menu-resume':{const saved=slot('auto');if(saved)load(saved);break;}
@@ -200,7 +235,7 @@ function perform({do:action,id,type,n,rounds,map,mode}){
     case 'close':ui.close();break;
     case 'players':ui.allPlayers(g);break;
     case 'player':ui.player(g,index);break;
-    case 'item':if(!task)ui.item(g,type);break;
+    case 'item':if(!task&&!aim.start(g,type))ui.item(g,type);break;
     case 'bag':if(!task)ui.metro.bag(g);break;
     case 'mission':ui.metro.mission(g);break;
     case 'atlas':ui.metro.fullMap(g);break;
@@ -245,8 +280,13 @@ function perform({do:action,id,type,n,rounds,map,mode}){
 }
 function init() {
   world=makeWorld(document.querySelector('#island'),document.querySelector('#marker'),
-    i=>{if(!ui.open)ui.tile(g,i);},tick);
+    i=>{if(!ui.open&&!inMenu){if(aim.active)aim.pick(i);else ui.tile(g,i);}},tick);
   ui=makeHUD(world.faces);
+  aim=makeTargeting(world,ui);
+  net=online(ui,fresh,load,snapshot,m=>{
+    const action=m.do;
+    schedule(run(g,{action,type:m.type,n:Number(m.n),branch:action==='branch'?Number(m.id):undefined}));
+  },()=>{task=null;aim.stop();ui.metro.hideRoute();ui.metro.incident([]);menuStarted=false;showMenu();});
   document.querySelector('.viewtools').insertAdjacentHTML('beforeend','<button class="circle menu-return" data-do="main-menu" title="主菜单" aria-label="主菜单">⌂</button>');
   run=makeMetroFlow({world,ui,record,refresh,say,showPayments,speed,chime});
   document.addEventListener('click',e=>{
@@ -257,7 +297,8 @@ function init() {
   });
   document.addEventListener('keydown',e=>{
     if(inMenu||e.repeat||ui.open||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();enableSound();startRoll();}
+    if(aim.active){if(e.code==='Escape')aim.stop();return;}
+    if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();enableSound();perform({do:'roll'});}
     if(e.code==='KeyM')mapView();
     if(e.code==='Escape'){world.reset();ui.view(false,g.map!=='island');}
   });
@@ -269,6 +310,8 @@ function init() {
     store('upgraded',true);
   }
   showMenu();
+  net.openInvite();
+  window.addEventListener('hashchange',()=>{if(inMenu)net.openInvite();});
   document.querySelector('#loading').remove();
 }
 try{init();}catch(error) {

@@ -118,7 +118,7 @@ export function board(scene) {
   }
   batch(hover,false);hover.visible=false;
   return {
-    clickable,
+    clickable,houses,
     highlight(i){
       hover.visible=i>=0;
       if(i>=0)hover.position.copy(center(i)).y=.055;
@@ -144,7 +144,7 @@ export function board(scene) {
             cyl(h,'#744236',0,1.1,0,.025,.6);
             box(h,color,.15,1.317,0,.296,.162,.035);
           }
-          batch(h);houses[i]=h;
+          batch(h);h.userData.index=i;houses[i]=h;
         }
       });
     },

@@ -158,7 +158,7 @@ export function metroTrack(scene,wash,light,theme){
     if(!property){
       const b=facility(type);b.position.set(lx,-.354,lz);b.rotation.y=rot;
       b.scale.setScalar(.934);scene.add(b);facilities.push(b);
-      b.children[0].userData.index=id;clickable.push(b.children[0]);
+      b.userData.index=id;b.children[0].userData.index=id;clickable.push(...b.children);
       wash(scene,lx,-.332,lz,paint,3.3,3.3,.31);
       continue;
     }
@@ -187,14 +187,14 @@ export function metroTrack(scene,wash,light,theme){
     if(hash===entry.hash)return;
     entry.hash=hash;
     if(entry.model){
-      clickable.splice(clickable.indexOf(entry.model.children[0]),1);
+      for(const child of entry.model.children)clickable.splice(clickable.indexOf(child),1);
       scene.remove(entry.model);entry.model=null;
       if(entry.flag){scene.remove(entry.flag);entry.flag.geometry.dispose();entry.flag=null;}
     }
     if(owner===null)return;
     const model=entry.model=estate(level,COLORS[owner],complete,!!mortgage);
     model.position.copy(sign.position);model.rotation.y=rot;
-    model.children[0].userData.index=i;clickable.push(model.children[0]);
+    model.userData.index=i;model.children[0].userData.index=i;clickable.push(...model.children);
     scene.add(model);
     if(mortgage||doubled){
       const flag=entry.flag=tag(mortgage?'抵押':'双租');

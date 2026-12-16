@@ -10,6 +10,7 @@
     "test:browser": "npm run build && node tests/metro-browser.mjs && node tests/browser.mjs && node tests/payments.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "three": "0.180.0"
   },
   "devDependencies": {

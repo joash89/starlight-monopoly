@@ -49,9 +49,19 @@ Coral Islands (珊瑚群岛) opens in daylight. Wooden walkways cross turquoise 
 
 Existing Starlight City and Sunny Island saves can still be loaded.
 
+## Online rooms
+
+Choose **在线联机**, enter a unique nickname (1–12 characters), then create a room or enter a friend's eight-character code. The host picks a map and starts a 30-round game with 2–4 people. CPUs fill empty seats.
+
+Keep the host tab open and active. A guest can reload the same tab and join again with the original code. A missing player can stall the game on their turn. Closing or refreshing the host tab ends the session.
+
+Use this mode with trusted friends. Supabase Realtime broadcasts nicknames and game snapshots, including missions, on a public channel identified by the code. There is no account verification or server-side anti-cheat. Online games do not replace local saves.
+
+For a separate deployment, set the project URL and publishable key in `src/supabase-config.js`, allow public Realtime channels, and rebuild. No tables are required. If you installed the prototype room tables, run [the cleanup SQL](supabase/schema.sql) once to revoke client access without deleting records.
+
 ## Saves and privacy
 
-Game saves are kept in the browser's local storage on the device used to play. They are not uploaded to the repository or synchronized between devices. Clearing site data or switching browsers can remove access to a save. The first launch of the updated game backs up a previous automatic save so it can be opened from the Load menu.
+Local game saves are kept in the browser's local storage on the device used to play. They are not uploaded to the repository or synchronized between devices. Clearing site data or switching browsers can remove access to a save. The first launch of the updated game backs up a previous automatic save so it can be opened from the Load menu.
 
 GitHub Pages serves the game publicly. Anyone with the site link can play it. Repository visibility and website visibility are separate settings, subject to the GitHub plan.
 
